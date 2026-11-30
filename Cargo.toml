@@ -1,0 +1,10 @@
+[package]
+name = "machining"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+dxf = "0.6.2"
+nalgebra = "0.35.0"

@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: dockerfile
+    hostname: app.local
+    container_name: app
+    volumes:
+      - ../..:/workspaces:cached
+      - ${SSH_AUTH_SOCK}:/ssh-agent
+    command: sleep infinity
+    environment:
+      SSH_AUTH_SOCK: /ssh-agent
+
+
