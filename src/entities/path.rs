@@ -1,9 +1,18 @@
 use dxf::Point;
 
-use crate::entities::{shape::PathPart, part::Part};
+use crate::entities::shape::{
+    Endpoint, 
+    Reversible, 
+    Shape,
+};
 
+pub struct PartList(pub Vec<Shape>);
 
-pub struct PartList(Vec<PathPart>);
+impl PartList {
+    pub fn new(data: Vec<Shape>) -> Self {
+        Self(data.clone())
+    }
+}
 
 impl std::iter::ExactSizeIterator for PartList {
     fn len(&self) -> usize {
@@ -12,11 +21,11 @@ impl std::iter::ExactSizeIterator for PartList {
 }
 
 impl Iterator for PartList {
-    type Item = Vec<PathPart>;
+    type Item = Vec<Shape>;
 
     // La méthode next() est requise par le trait Iterator
     fn next(&mut self) -> Option<Self::Item> {
-        let mut output: Vec<PathPart> = vec![];
+        let mut output: Vec<Shape> = vec![];
 
         let element = self.0.pop()?;
         let mut element_end = element.end();
@@ -76,8 +85,8 @@ impl Iterator for PartList {
 }
 
 
-pub fn get_paths(data: Vec<PathPart>) -> Vec<PartList> {
-    PartList(data).map(PartList).collect::<Vec<PartList>>()
+pub fn get_paths(data: Vec<Shape>) -> Vec<PartList> {
+    PartList::new(data).map(PartList).collect::<Vec<PartList>>()
 }
 
 fn distance_point_to_point(starting_point: &Point, other: &Point) -> f64 {
@@ -86,7 +95,7 @@ fn distance_point_to_point(starting_point: &Point, other: &Point) -> f64 {
     + (starting_point.z-other.z) * (starting_point.z-other.z)).sqrt()
 }
 
-fn distance_to(starting_point: &Point, other: &PathPart) -> (PathPart, f64) {
+fn distance_to(starting_point: &Point, other: &Shape) -> (Shape, f64) {
     let dist_start = distance_point_to_point(starting_point, &other.start());
     let dist_end = distance_point_to_point(starting_point, &other.end());
 
