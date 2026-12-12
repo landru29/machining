@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "square",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "rust: cargo build",
+      "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
+      "args": ["--dxf", "${workspaceFolder}/testdata/square.dxf"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopOnEntry": false,
+      "sourceLanguages": ["rust"],
+      "initCommands": [
+        "settings set target.disable-aslr false"
+      ]
+    },
+  ]
+}

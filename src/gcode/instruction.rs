@@ -4,7 +4,7 @@ use std::default::Default;
 #[derive(Clone, Default)]
 pub struct GInstruction {
     code: String,
-    line_number: Option<u64>,
+    line_number: Option<usize>,
     x: Option<f64>,
     y: Option<f64>,
     z: Option<f64>,
@@ -16,10 +16,21 @@ pub struct GInstruction {
     comment: Option<String>,
 }
 
+#[derive(PartialEq)]
 pub enum Instruction {
     G(GInstruction),
     Comment(String),
 }
+
+impl Instruction {
+    pub fn with_line_number(&self, line_number: usize) -> Self {
+        match self {
+            Self::Comment(comment) => Self::Comment(comment.clone()),
+            Self::G(g_instruction) => Self::G(g_instruction.clone().with_line_number(Some(line_number)))
+        }
+    }
+}
+
 
 impl GInstruction {
     pub fn new<S: AsRef<str>>(code: S) -> Self {
@@ -77,7 +88,7 @@ impl GInstruction {
         output
     }
 
-    pub fn with_line_number(&self, line_number: Option<u64>) -> Self {
+    pub fn with_line_number(&self, line_number: Option<usize>) -> Self {
         let mut output = self.clone();
         output.line_number = line_number;
         output
@@ -90,6 +101,22 @@ impl GInstruction {
     }
 }
 
+
+impl PartialEq for GInstruction {
+    fn eq(&self, other: &Self) -> bool {
+        if self.code != other.code {return false}
+        if self.x != other.x {return false}
+        if self.y != other.y {return false}
+        if self.z != other.z {return false}
+        if self.x_shift != other.x_shift {return false}
+        if self.y_shift != other.y_shift {return false}
+        if self.feed != other.feed {return false}
+        if self.extrusion != other.extrusion {return false}
+        if self.count != other.count {return false}
+
+        true
+    }
+}
 
 impl fmt::Display for Instruction {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {

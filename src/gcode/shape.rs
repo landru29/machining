@@ -4,56 +4,72 @@ use crate::entities::shape::{Endpoint, RShape, Shape};
 use super::instruction::{Instruction, GInstruction};
 
 pub trait Rooter {
-    fn root(&self, feed: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction>;
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, accuracy: f64) -> Vec<Instruction>;
 }
 
 pub trait InvertedRooter {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction>;
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, accuracy: f64) -> Vec<Instruction>;
 }
 
 
 impl<T: Clone + Endpoint + Rooter + InvertedRooter> Rooter for RShape<T> {
-    fn root(&self, feed: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction> {
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, accuracy: f64) -> Vec<Instruction> {
         if self.reversed {
-            self.shape.invert_root(feed, z_position, accuracy)
+            self.shape.invert_root(feed, z_position, security_z, accuracy)
         } else {
-            self.shape.root(feed, z_position, accuracy)
+            self.shape.root(feed, z_position, security_z, accuracy)
         }
     }
 }
 
 impl<T: Clone + Endpoint + Rooter + InvertedRooter> InvertedRooter for RShape<T> {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction> {
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, accuracy: f64) -> Vec<Instruction> {
         if self.reversed {
-            self.shape.root(feed, z_position, accuracy)
+            self.shape.root(feed, z_position, security_z, accuracy)
         } else {
-            self.shape.invert_root(feed, z_position, accuracy)
+            self.shape.invert_root(feed, z_position, security_z, accuracy)
         }
     }
 }
 
 
 impl Rooter for entities::Line {
-    fn root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let end = self.end();
-        vec![Instruction::G(GInstruction::new("G1")
-            .with_x(Some(end.x))
-            .with_y(Some(end.y))
-            .with_z(z_position)
-            .with_feed(Some(feed)))
-        ]
+        wrap_path(
+            self,
+            vec![
+                Instruction::G(GInstruction::new("G1")
+                    .with_x(Some(end.x))
+                    .with_y(Some(end.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))),
+            ],
+            feed,
+            z_position,
+            security_z,
+            false,
+        )
     }
 }
 
 impl InvertedRooter for entities::Line {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let end = self.start();
-        vec![Instruction::G(GInstruction::new("G1")
-            .with_x(Some(end.x))
-            .with_y(Some(end.y))
-            .with_z(z_position)
-            .with_feed(Some(feed)))
-        ]
+        wrap_path(
+            self,
+            vec![
+                Instruction::G(GInstruction::new("G1")
+                    .with_x(Some(end.x))
+                    .with_y(Some(end.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))),
+            ],
+            feed,
+            z_position,
+            security_z,
+            true,
+        )
     }
 }
 
@@ -147,24 +163,40 @@ fn root_through(points: &[Point], feed: f64, z_position: Option<f64>) -> Vec<Ins
 }
 
 impl Rooter for entities::Spline {
-    fn root(&self, feed: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction> {
-        root_through(&spline_points(self, accuracy), feed, z_position)
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, accuracy: f64) -> Vec<Instruction> {
+        wrap_path(
+            self,
+            root_through(&spline_points(self, accuracy), feed, z_position),
+            feed,
+            z_position,
+            security_z,
+            false,
+        )
     }
 }
 
 impl InvertedRooter for entities::Spline {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction> {
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, accuracy: f64) -> Vec<Instruction> {
         let mut points = spline_points(self, accuracy);
         points.reverse();
-        root_through(&points, feed, z_position)
+        wrap_path(
+            self,
+            root_through(&points, feed, z_position),
+            feed,
+            z_position,
+            security_z,
+            true,
+        )
     }
 }
 
 
 
 impl Rooter for entities::Polyline {
-    fn root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
-        self
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+        wrap_path(
+            self,
+            self
             .vertices()
             .map(|vertex| 
                 Instruction::G(GInstruction::new("G1")
@@ -173,15 +205,22 @@ impl Rooter for entities::Polyline {
                     .with_z(z_position)
                     .with_feed(Some(feed)))
             )
-            .collect::<Vec<Instruction>>()
+            .collect::<Vec<Instruction>>(),
+            feed,
+            z_position,
+            security_z,
+            false,
+        )
     }
 }
 
 impl InvertedRooter for entities::Polyline {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let mut vertices = self.vertices().collect::<Vec<&Vertex>>();
         vertices.reverse();
-        vertices
+        wrap_path(
+            self,
+            vertices
             .iter()
             .map(|vertex| 
                 Instruction::G(GInstruction::new("G1")
@@ -190,15 +229,22 @@ impl InvertedRooter for entities::Polyline {
                     .with_z(z_position)
                     .with_feed(Some(feed)))
             )
-            .collect::<Vec<Instruction>>()
+            .collect::<Vec<Instruction>>(),
+            feed,
+            z_position,
+            security_z,
+            true,
+        )
     }
 }
 
 
 
 impl Rooter for entities::LwPolyline {
-    fn root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
-        self
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+        wrap_path(
+            self,
+            self
             .vertices
             .iter()
             .map(|vertex| 
@@ -208,184 +254,288 @@ impl Rooter for entities::LwPolyline {
                     .with_z(z_position)
                     .with_feed(Some(feed)))
             )
-            .collect::<Vec<Instruction>>()
+            .collect::<Vec<Instruction>>(),
+            feed,
+            z_position,
+            security_z,
+            false,
+        )
     }
 }
 
 impl InvertedRooter for entities::LwPolyline {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let mut vertices = self.vertices.clone();
         vertices.reverse();
-        vertices
-            .iter()
-            .map(|vertex|
-                Instruction::G(GInstruction::new("G1")
-                    .with_x(Some(vertex.x))
-                    .with_y(Some(vertex.y))
-                    .with_z(z_position)
-                    .with_feed(Some(feed)))
-            )
-            .collect::<Vec<Instruction>>()
+        
+        wrap_path(
+            self,
+            vertices
+                .iter()
+                .map(|vertex|
+                    Instruction::G(GInstruction::new("G1")
+                        .with_x(Some(vertex.x))
+                        .with_y(Some(vertex.y))
+                        .with_z(z_position)
+                        .with_feed(Some(feed)))
+                )
+                .collect::<Vec<Instruction>>(),
+            feed,
+            z_position,
+            security_z,
+            true,
+        )
     }
 }
 
 
 
 impl Rooter for entities::Vertex {
-    fn root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let end = self.end();
-        vec![
-            Instruction::G(GInstruction::new("G1")
-            .with_x(Some(end.x))
-            .with_y(Some(end.y))
-            .with_z(z_position)
-            .with_feed(Some(feed)))
-        ]
+        wrap_path(
+            self,
+            vec![
+                Instruction::G(GInstruction::new("G1")
+                    .with_x(Some(end.x))
+                    .with_y(Some(end.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))),
+            ],
+            feed,
+            z_position,
+            security_z,
+            false,
+        )
     }
 }
 
 impl InvertedRooter for entities::Vertex {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let end = self.start();
-        vec![
-            Instruction::G(GInstruction::new("G1")
-            .with_x(Some(end.x))
-            .with_y(Some(end.y))
-            .with_z(z_position)
-            .with_feed(Some(feed)))
-        ]
+        wrap_path(
+            self,
+            vec![
+                Instruction::G(GInstruction::new("G1")
+                    .with_x(Some(end.x))
+                    .with_y(Some(end.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))),
+            ],
+            feed,
+            z_position,
+            security_z,
+            true,
+        )
     }
 }
 
 
 
 impl Rooter for entities::Arc {
-    fn root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
-        let end = self.end();
-        let start = self.start();
-        vec![
-            Instruction::G(GInstruction::new("G3")
-                .with_x(Some(end.x))
-                .with_y(Some(end.y))
-                .with_z(z_position)
-                .with_feed(Some(feed))
-                .with_x_shift(Some(self.center.x-start.x))
-                .with_y_shift(Some(self.center.y-start.y)))
-        ]
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+        let (start, end) = (self.start(), self.end());
+        wrap_path(
+            self,
+            vec![
+                Instruction::G(GInstruction::new("G3")
+                    .with_x(Some(end.x))
+                    .with_y(Some(end.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))
+                    .with_x_shift(Some(self.center.x-start.x))
+                    .with_y_shift(Some(self.center.y-start.y))),
+            ],
+            feed,
+            z_position,
+            security_z,
+            false,
+        )
     }
 }
 
 impl InvertedRooter for entities::Arc {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
-        let end = self.start();
-        let start = self.end();
-        vec![Instruction::G(GInstruction::new("G2")
-            .with_x(Some(end.x))
-            .with_y(Some(end.y))
-            .with_z(z_position)
-            .with_feed(Some(feed))
-            .with_x_shift(Some(self.center.x-start.x))
-            .with_y_shift(Some(self.center.y-start.y)))
-        ]
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+        let (start, end) = (self.end(), self.start());
+        wrap_path(
+            self,
+            vec![
+                Instruction::G(GInstruction::new("G2")
+                    .with_x(Some(end.x))
+                    .with_y(Some(end.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))
+                    .with_x_shift(Some(self.center.x-start.x))
+                    .with_y_shift(Some(self.center.y-start.y))),
+            ],
+            feed,
+            z_position,
+            security_z,
+            true,
+        )
     }
 }
 
 
 
 impl Rooter for entities::Circle {
-    fn root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let start = self.start();
         let half_end = Point {
             x: self.center.x + self.radius,
             y: self.center.y,
             z: 0.0,
         };
-        vec![
-            Instruction::G(GInstruction::new("G2")
-                .with_x(Some(half_end.x))
-                .with_y(Some(half_end.y))
-                .with_z(z_position)
-                .with_feed(Some(feed))
-                .with_x_shift(Some(self.center.x-start.x))
-                .with_y_shift(Some(self.center.y-start.y))),
-            Instruction::G(GInstruction::new("G2")
-                .with_x(Some(start.x))
-                .with_y(Some(start.y))
-                .with_z(z_position)
-                .with_feed(Some(feed))
-                .with_x_shift(Some(self.center.x-half_end.x))
-                .with_y_shift(Some(self.center.y-half_end.y)))
-        ]
+        wrap_path(
+            self,
+            vec![
+                Instruction::G(GInstruction::new("G2")
+                    .with_x(Some(half_end.x))
+                    .with_y(Some(half_end.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))
+                    .with_x_shift(Some(self.center.x-start.x))
+                    .with_y_shift(Some(self.center.y-start.y))),
+                Instruction::G(GInstruction::new("G2")
+                    .with_x(Some(start.x))
+                    .with_y(Some(start.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))
+                    .with_x_shift(Some(self.center.x-half_end.x))
+                    .with_y_shift(Some(self.center.y-half_end.y)))
+            ],
+            feed,
+            z_position,
+            security_z,
+            false,
+        )
     }
 }
 
 impl InvertedRooter for entities::Circle {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let start = self.start();
         let half_end = Point {
             x: self.center.x + self.radius,
             y: self.center.y,
             z: 0.0,
         };
-        vec![
-            Instruction::G(GInstruction::new("G3")
-                .with_x(Some(half_end.x))
-                .with_y(Some(half_end.y))
-                .with_z(z_position)
-                .with_feed(Some(feed))
-                .with_x_shift(Some(self.center.x-start.x))
-                .with_y_shift(Some(self.center.y-start.y))),
-            Instruction::G(GInstruction::new("G3")
-                .with_x(Some(start.x))
-                .with_y(Some(start.y))
-                .with_z(z_position)
-                .with_feed(Some(feed))
-                .with_x_shift(Some(self.center.x-half_end.x))
-                .with_y_shift(Some(self.center.y-half_end.y)))
-            ]
+        wrap_path(
+            self,
+            vec![
+                Instruction::G(GInstruction::new("G3")
+                    .with_x(Some(half_end.x))
+                    .with_y(Some(half_end.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))
+                    .with_x_shift(Some(self.center.x-start.x))
+                    .with_y_shift(Some(self.center.y-start.y))),
+                Instruction::G(GInstruction::new("G3")
+                    .with_x(Some(start.x))
+                    .with_y(Some(start.y))
+                    .with_z(z_position)
+                    .with_feed(Some(feed))
+                    .with_x_shift(Some(self.center.x-half_end.x))
+                    .with_y_shift(Some(self.center.y-half_end.y)))
+            ],
+            feed,
+            z_position,
+            security_z,
+            true,
+        )
     }
 }
 
 
 
 impl Rooter for entities::MLine {
-    fn root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let end = self.end();
-        vec![Instruction::G(GInstruction::new("G1")
-            .with_x(Some(end.x))
-            .with_y(Some(end.y))
-            .with_z(z_position)
-            .with_feed(Some(feed)))
-        ]
+        wrap_path(
+            self,
+            vec![Instruction::G(GInstruction::new("G1")
+                .with_x(Some(end.x))
+                .with_y(Some(end.y))
+                .with_z(z_position)
+                .with_feed(Some(feed)))
+            ],
+            feed,
+            z_position,
+            security_z,
+            false,
+        )
     }
 }
 
 impl InvertedRooter for entities::MLine {
-    fn invert_root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
+    fn invert_root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         let end = self.start();
-        vec![Instruction::G(GInstruction::new("G1")
-            .with_x(Some(end.x))
-            .with_y(Some(end.y))
-            .with_z(z_position)
-            .with_feed(Some(feed)))
-        ]
+        wrap_path(
+            self,
+            vec![Instruction::G(GInstruction::new("G1")
+                .with_x(Some(end.x))
+                .with_y(Some(end.y))
+                .with_z(z_position)
+                .with_feed(Some(feed)))
+            ],
+            feed,
+            z_position,
+            security_z,
+            true,
+        )
     }
 }
 
 
 
 impl Rooter for Shape {
-    fn root(&self, feed: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction> {
+    fn root(&self, feed: f64, z_position: Option<f64>, security_z: Option<f64>, accuracy: f64) -> Vec<Instruction> {
         match self {
-            Shape::Line(elt) => elt.root(feed, z_position, accuracy),
-            Shape::Spline(elt) => elt.root(feed, z_position, accuracy),
-            Shape::Polyline(elt) => elt.root(feed, z_position, accuracy),
-            Shape::LwPolyline(elt) => elt.root(feed, z_position, accuracy),
-            Shape::Vertex(elt) => elt.root(feed, z_position, accuracy),
-            Shape::Arc(elt) => elt.root(feed, z_position, accuracy),
-            Shape::Circle(elt) => elt.root(feed, z_position, accuracy),
-            Shape::MLine(elt) => elt.root(feed, z_position, accuracy),
+            Shape::Line(elt) => elt.root(feed, z_position, security_z, accuracy),
+            Shape::Spline(elt) => elt.root(feed, z_position, security_z, accuracy),
+            Shape::Polyline(elt) => elt.root(feed, z_position, security_z, accuracy),
+            Shape::LwPolyline(elt) => elt.root(feed, z_position, security_z, accuracy),
+            Shape::Vertex(elt) => elt.root(feed, z_position, security_z, accuracy),
+            Shape::Arc(elt) => elt.root(feed, z_position, security_z, accuracy),
+            Shape::Circle(elt) => elt.root(feed, z_position, security_z, accuracy),
+            Shape::MLine(elt) => elt.root(feed, z_position, security_z, accuracy),
         }
     }
 }
 
+fn wrap_path<E: Endpoint>(endpoint: &E, instructions: Vec<Instruction>, feed: f64, z_position: Option<f64>, security_z: Option<f64>, inverted: bool) -> Vec<Instruction> {
+    let start = if inverted {
+        endpoint.start()
+    } else {
+        endpoint.end()
+    };
+    vec![
+        Instruction::G(
+            GInstruction::new("G0")
+                .with_z(security_z)
+                .with_comment(Some("ensure security"))
+        ),
+        Instruction::G(
+            GInstruction::new("G0")
+                .with_x(Some(start.x))
+                .with_y(Some(start.y))
+                .with_comment(Some("goto start of path"))
+        ),
+        Instruction::G(
+            GInstruction::new("G1")
+                .with_z(z_position)
+                .with_feed(Some(feed))
+                .with_comment(Some("tool down"))
+        ),
+    ]
+    .into_iter()
+    .chain(instructions)
+    .chain(vec![
+        Instruction::G(
+            GInstruction::new("G0")
+                .with_z(security_z)
+                .with_comment(Some("security"))
+        ),
+    ])
+    .collect()
+}
