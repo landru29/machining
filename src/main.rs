@@ -41,7 +41,14 @@ fn main() -> anyhow::Result<()> {
 
     let parts = entities::load::load_file(args.dxf, &args.layers)?;
 
-    println!("{}", Program::new(get_paths(parts), args.feed, args.security_z, Some(args.deep), args.accuracy));
+    println!("{}", Program::new(
+        get_paths(parts, args.accuracy), 
+        args.feed, 
+        args.security_z, 
+        args.deep,
+        args.deep_per_race,
+        args.accuracy
+    ));
 
     Ok(())
 }

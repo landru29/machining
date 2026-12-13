@@ -1,11 +1,9 @@
 use crate::{
-    entities::path::PartList, 
-    gcode::instruction::{
+    entities::path::PartList, gcode::{instruction::{
         GInstruction, 
         Instruction,
-    },
+    }, shape::root_snake},
 };
-use super::shape::Rooter;
 use std::fmt;
 
 pub struct Program{
@@ -13,7 +11,8 @@ pub struct Program{
 }
 
 impl Program {
-    pub fn new(parts: Vec<PartList>, feed: f64, security_z: f64, z_position: Option<f64>, accuracy: f64) -> Self {
+    pub fn new(parts: Vec<PartList>, feed: f64, security_z: f64, deep: f64, deep_per_race: Option<f64>, accuracy: f64) -> Self {
+        // starting block of instructions
         let mut instructions: Vec<Instruction> = vec![
             Instruction::Comment("Header".to_string()),
             Instruction::G(
@@ -38,13 +37,43 @@ impl Program {
             Instruction::Comment("Program start".to_string()),
         ];
 
-        parts.iter().enumerate().for_each(|(index, part) | {
-            instructions.push(Instruction::Comment(format!("path # {index}")));
-            instructions.extend(part.0
-                .iter()
-                .flat_map(|element| element.root(feed, z_position, Some(security_z), accuracy)));
-        });
+        // compute the depths to cut based on deep_per_race and deep
+        let deeps: Vec<f64> = match deep_per_race {
+            Some(deep_per_race) => {
+                (0..((deep / deep_per_race).ceil() as usize))
+                    .map(|i| ((i+1) as f64) * deep_per_race)
+                    .map(|this_deep| if this_deep>deep {
+                            deep
+                        } else {
+                            this_deep
+                        })
+                    .collect()
+            },
+            None => vec![-deep],
+        };
 
+        // for each depth, generate the instructions for all parts
+        deeps
+            .iter()
+            .for_each(|this_deep| {
+                instructions.extend(
+                    vec![
+                        Instruction::Comment("".to_string()),
+                        Instruction::Comment(format!("Cutting at depth: {} / {}", this_deep, deep)),
+                    ]
+                );
+                parts
+                    .iter()
+                    .enumerate()
+                    .for_each(|(index, part) | {
+                        instructions.extend(
+                            root_snake(part, index, feed, security_z, Some(-this_deep), accuracy)
+                        );
+                });
+            });
+
+        
+        // ending block of instructions
         instructions.push(Instruction::Comment("".to_string()));
         instructions.push(Instruction::Comment("End of program".to_string()));
         instructions.push(Instruction::G(GInstruction::new("G0").with_z(Some(security_z)).with_comment(Some("return home"))));

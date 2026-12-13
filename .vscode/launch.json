@@ -16,5 +16,29 @@
         "settings set target.disable-aslr false"
       ]
     },
+
+    {
+      "name": "baloon",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "rust: cargo build",
+      "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
+      "args": [
+        "--dxf", "${workspaceFolder}/testdata/baloon.dxf", 
+        "--layers", "decoupe6", 
+        "--feed", "1000", 
+        "--security-z", "5", 
+        "--deep", "9", 
+        "--deep-per-race", "2", 
+        "--accuracy", "0.1"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopOnEntry": false,
+      "sourceLanguages": ["rust"],
+      "initCommands": [
+        "settings set target.disable-aslr false"
+      ]
+    },
   ]
 }

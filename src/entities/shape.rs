@@ -2,8 +2,8 @@ use std::f64::consts::PI;
 use dxf::{Point, entities};
 
 pub trait Endpoint {
-    fn start(&self) -> Point;
-    fn end(&self) -> Point;
+    fn start(&self) -> Option<Point>;
+    fn end(&self) -> Option<Point>;
 }
 
 pub trait Reversible {
@@ -40,7 +40,7 @@ where
         Self { shape, reversed: false }
     }
 
-    fn start(&self) -> Point {
+    fn start(&self) -> Option<Point> {
         if self.reversed {
             self.shape.end()
         } else {
@@ -48,7 +48,7 @@ where
         }
     }
 
-    fn end(&self) -> Point {
+    fn end(&self) -> Option<Point> {
         if self.reversed {
             self.shape.start()
         } else {
@@ -66,7 +66,7 @@ where
 
 
 impl Endpoint for Shape {
-    fn start(&self) -> Point {
+    fn start(&self) -> Option<Point> {
         match self {
             Shape::Line(elt) => elt.start(),
             Shape::Spline(elt) => elt.start(),
@@ -79,7 +79,7 @@ impl Endpoint for Shape {
         }
     }
 
-    fn end(&self) -> Point {
+    fn end(&self) -> Option<Point> {
         match self {
             Shape::Line(elt) => elt.end(),
             Shape::Spline(elt) => elt.end(),
@@ -109,137 +109,105 @@ impl Reversible for Shape {
 }
 
 impl Endpoint for entities::Line {
-    fn start(&self) -> Point {
-        self.p1.clone()
+    fn start(&self) -> Option<Point> {
+        Some(self.p1.clone())
     }
 
-    fn end(&self) -> Point {
-        self.p2.clone()
+    fn end(&self) -> Option<Point> {
+        Some(self.p2.clone())
     }
 }
 
 impl Endpoint for entities::Spline {
-    fn start(&self) -> Point {
-        if let Some(first) = self.control_points.first() {
-            return first.clone();
-        }
-
-        Point::default()
+    fn start(&self) -> Option<Point> {
+        self.control_points.first().cloned()
     }
 
-    fn end(&self) -> Point {
-        if let Some(last) = self.control_points.last() {
-            return last.clone();
-        }
-
-        Point::default()
+    fn end(&self) -> Option<Point> {
+        self.control_points.last().cloned()
     }
 }
 
 impl Endpoint for entities::Polyline {
-    fn start(&self) -> Point {
-        if let Some(first) = self.vertices().collect::<Vec<&entities::Vertex>>().first() {
-            return first.start();
-        }
-
-        Point::default()
+    fn start(&self) -> Option<Point> {
+        self.vertices().next().and_then(|first| first.start())
     }
 
-    fn end(&self) -> Point {
-        if let Some(last) = self.vertices().collect::<Vec<&entities::Vertex>>().last() {
-            return last.start();
-        }
-
-        Point::default()
+    fn end(&self) -> Option<Point> {
+        self.vertices().last().and_then(|last| last.start())
     }
 }
 
 impl Endpoint for entities::LwPolyline {
-    fn start(&self) -> Point {
-        if let Some(first) = self.vertices.first() {
-            return Point{
-                x: first.x,
-                y: first.y,
-                z: 0.0,
-            }
-        }
-
-        Point::default()
+    fn start(&self) -> Option<Point> {
+        self.vertices.first().map(|first| Point{
+            x: first.x,
+            y: first.y,
+            z: 0.0,
+        })
     }
 
-    fn end(&self) -> Point {
-        if let Some(last) = self.vertices.last() {
-            return Point{
-                x: last.x,
-                y: last.y,
-                z: 0.0,
-            }
-        }
-
-        Point::default()
+    fn end(&self) -> Option<Point> {
+        self.vertices.last().map(|last| Point{
+            x: last.x,
+            y: last.y,
+            z: 0.0,
+        })
     }
 }
 
 impl Endpoint for entities::Vertex {
-    fn start(&self) -> Point {
-        self.location.clone()
+    fn start(&self) -> Option<Point> {
+        Some(self.location.clone())
     }
 
-    fn end(&self) -> Point {
-        self.location.clone()
+    fn end(&self) -> Option<Point> {
+        Some(self.location.clone())
     }
 }
 
 impl Endpoint for entities::Arc {
-    fn start(&self) -> Point {
-        Point{
+    fn start(&self) -> Option<Point> {
+        Some(Point{
             x: (self.start_angle * PI / 180.0).cos() * self.radius + self.center.x,
             y: (self.start_angle * PI / 180.0).sin() * self.radius + self.center.y,
             z: 0.0,
-        }
+        })
     }
 
-    fn end(&self) -> Point {
-        Point{
+    fn end(&self) -> Option<Point> {
+        Some(Point{
             x: (self.end_angle * PI / 180.0).cos() * self.radius + self.center.x,
             y: (self.end_angle * PI / 180.0).sin() * self.radius + self.center.y,
             z: 0.0,
-        }
+        })
     }
 }
 
 impl Endpoint for entities::Circle {
-    fn start(&self) -> Point {
-        Point {
+    fn start(&self) -> Option<Point> {
+        Some(Point {
             x: self.center.x + self.radius,
             y: self.center.y,
             z: 0.0,
-        }
+        })
     }
 
-    fn end(&self) -> Point {
-        Point {
+    fn end(&self) -> Option<Point> {
+        Some(Point {
             x: self.center.x + self.radius,
             y: self.center.y,
             z: 0.0,
-        }
+        })
     }
 }
 
 impl Endpoint for entities::MLine {
-    fn start(&self) -> Point {
-        if let Some(first) = self.vertices.first() {
-            return first.clone();
-        }
-
-        Point::default()
+    fn start(&self) -> Option<Point> {
+        self.vertices.first().cloned()
     }
     
-    fn end(&self) -> Point {
-        if let Some(last) = self.vertices.last() {
-            return last.clone();
-        }
-
-        Point::default()
+    fn end(&self) -> Option<Point> {
+        self.vertices.last().cloned()
     }
 }
