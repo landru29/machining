@@ -76,7 +76,7 @@ impl GInstruction {
         output
     }
 
-    pub fn with_extrusion(&self, extrusion: Option<f64>) -> Self {
+    pub fn _with_extrusion(&self, extrusion: Option<f64>) -> Self {
         let mut output = self.clone();
         output.extrusion = extrusion;
         output
@@ -167,3 +167,4 @@ impl fmt::Display for GInstruction {
         write!(f, "{}", operands.join(" "))
     }
 }
+
