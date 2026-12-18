@@ -22,9 +22,6 @@ struct Args {
     #[arg(short, long, default_value_t = 1.0, global = true, help = "total deep in mm")]
     deep: f64,
 
-    #[arg(long, default_value_t = 0.1, global = true, help = "minimum distance between 2 points")]
-    accuracy: f64,
-
     #[arg(long, default_value_t = 5.0, global = true, help = "tool position (mm) to move between paths")]
     security_z: f64,
 
@@ -41,6 +38,9 @@ enum Command {
 
         #[arg(short, long, help = "optional layer filter")]
         layers: Option<Vec<String>>,
+
+        #[arg(long, default_value_t = 0.1, global = true, help = "minimum distance between 2 points")]
+        accuracy: f64,
     },
     /// Surface command
     Surface {
@@ -56,18 +56,18 @@ fn main() -> anyhow::Result<()> {
     let args = Args::parse();
 
     match args.command {
-        Command::Root { dxf, layers } => {
+        Command::Root { dxf, layers, accuracy } => {
             let parts = entities::load::load_file(dxf, &layers)?;
 
             println!(
                 "{}",
                 Program::new(
-                    get_paths(parts, args.accuracy),
+                    get_paths(parts, accuracy),
                     args.feed,
                     args.security_z,
                     args.deep,
                     args.deep_per_race,
-                    args.accuracy
+                    accuracy
                 )
             );
         }
@@ -85,7 +85,7 @@ fn main() -> anyhow::Result<()> {
                     args.security_z,
                     args.deep,
                     args.deep_per_race,
-                    args.accuracy
+                    0.0,
                 )
             );
         }

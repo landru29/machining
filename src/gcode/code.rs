@@ -50,12 +50,12 @@ impl Coder for Surface {
         feed: f64,
         security_z: f64,
         z_position: Option<f64>,
-        accuracy: f64,
+        _accuracy: f64,
     ) -> Vec<Instruction> {
-        // Spirale rectangulaire en sens horaire, avec le moins d'instructions
-        // possible: quatre G1 par tour. Le dernier côté est prolongé du pas
-        // d'écartement, ce qui place directement la machine au coin de départ
-        // du tour suivant sans mouvement de raccordement supplémentaire.
+        // Clockwise rectangular spiral, with as few instructions as possible:
+        // four G1 moves per loop. The last side is extended by the stepover,
+        // which places the machine directly at the starting corner of the next
+        // loop without an extra linking move.
         let mut instructions: Vec<Instruction> =
             vec![Instruction::Comment(format!("surface # {index}"))];
 
@@ -67,30 +67,22 @@ impl Coder for Surface {
         let center_x = (box_min_x + box_max_x) / 2.0;
         let center_y = (box_min_y + box_max_y) / 2.0;
 
-        let step_over = if self.step_over > 0.0 {
-            self.step_over
-        } else if accuracy > 0.0 {
-            accuracy
-        } else {
-            1.0
-        };
-
-        // Première passe: une bande centrée qui couvre déjà le grand côté,
-        // comme dans l'algorithme de référence.
+        // First pass: a centered band that already covers the long side, as in
+        // the reference algorithm.
         let diff = self.rect.width.abs() - self.rect.height.abs();
         let (mut min_x, mut min_y, mut max_x, mut max_y) = if diff > 0.0 {
             (
                 center_x - diff / 2.0,
-                center_y - step_over / 2.0,
+                center_y - self.step_over / 2.0,
                 center_x + diff / 2.0,
-                center_y + step_over / 2.0,
+                center_y + self.step_over / 2.0,
             )
         } else {
             (
-                center_x - step_over / 2.0,
-                center_y + diff / 2.0 - step_over / 2.0,
-                center_x + step_over / 2.0,
-                center_y - diff / 2.0 + step_over / 2.0,
+                center_x - self.step_over / 2.0,
+                center_y + diff / 2.0 - self.step_over / 2.0,
+                center_x + self.step_over / 2.0,
+                center_y - diff / 2.0 + self.step_over / 2.0,
             )
         };
         min_x = min_x.max(box_min_x);
@@ -119,9 +111,9 @@ impl Coder for Surface {
         ]);
 
         loop {
-            // Haut, droite, bas, puis prolongation du bas vers le coin du
-            // tour suivant. Quatre mouvements, aucun raccordement superflu.
-            let next_min_x = (min_x - step_over).max(box_min_x);
+            // Top, right, bottom, then extend the bottom toward the starting
+            // corner of the next loop. Four moves, no extra linking move.
+            let next_min_x = (min_x - self.step_over).max(box_min_x);
             for (x, y) in [
                 (min_x, max_y),
                 (max_x, max_y),
@@ -137,20 +129,20 @@ impl Coder for Surface {
                 ));
             }
 
-            // Le rectangle courant est tracé avant d'être agrandi: le dernier
-            // tour couvre donc exactement les quatre bords de la surface.
+            // The current rectangle is cut before being expanded, so the final
+            // loop covers exactly the four edges of the surface.
             if min_x == box_min_x && min_y == box_min_y && max_x == box_max_x && max_y == box_max_y
             {
                 break;
             }
 
             min_x = next_min_x;
-            min_y = (min_y - step_over).max(box_min_y);
-            max_x = (max_x + step_over).min(box_max_x);
-            max_y = (max_y + step_over).min(box_max_y);
+            min_y = (min_y - self.step_over).max(box_min_y);
+            max_x = (max_x + self.step_over).min(box_max_x);
+            max_y = (max_y + self.step_over).min(box_max_y);
         }
 
-        // Fermeture du périmètre: retour au premier point du dernier tour.
+        // Close the perimeter: return to the first point of the last loop.
         instructions.push(Instruction::G(
             GInstruction::new("G1")
                 .with_x(Some(min_x))
