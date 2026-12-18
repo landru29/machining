@@ -1,6 +1,6 @@
 use dxf::{Point, entities::{self, Vertex}};
 
-use crate::entities::{path::PartList, shape::{Endpoint, RShape, Shape}};
+use crate::entities::shape::{Endpoint, RShape, Shape};
 use super::instruction::{Instruction, GInstruction};
 
 pub trait Rooter {
@@ -388,7 +388,7 @@ impl Rooter for Shape {
     }
 }
 
-fn wrap_path<E: Endpoint>(endpoint: &E, instructions: Vec<Instruction>, feed: f64, z_position: Option<f64>, security_z: Option<f64>, inverted: bool) -> Vec<Instruction> {
+pub fn wrap_path<E: Endpoint>(endpoint: &E, instructions: Vec<Instruction>, feed: f64, z_position: Option<f64>, security_z: Option<f64>, inverted: bool) -> Vec<Instruction> {
     let start = if inverted {
         endpoint.end()
     } else {
@@ -433,21 +433,21 @@ fn wrap_path<E: Endpoint>(endpoint: &E, instructions: Vec<Instruction>, feed: f6
 
 
 
-pub fn root_snake(snake: &PartList, index: usize, feed: f64, security_z: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction> {
-    let mut instructions: Vec<Instruction> = vec![
-        Instruction::Comment(format!("path # {index}"))
-    ];
+// pub fn root_snake(snake: &PartList, index: usize, feed: f64, security_z: f64, z_position: Option<f64>, accuracy: f64) -> Vec<Instruction> {
+//     let mut instructions: Vec<Instruction> = vec![
+//         Instruction::Comment(format!("path # {index}"))
+//     ];
 
-    instructions.extend(
-        wrap_path(
-             snake,
-                snake.root(feed, z_position, accuracy),
-                feed,
-                z_position,
-                Some(security_z),
-                false
-        ),
-    );
+//     instructions.extend(
+//         wrap_path(
+//              snake,
+//                 snake.root(feed, z_position, accuracy),
+//                 feed,
+//                 z_position,
+//                 Some(security_z),
+//                 false
+//         ),
+//     );
     
-    instructions
-}
+//     instructions
+// }

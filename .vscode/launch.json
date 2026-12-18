@@ -7,7 +7,7 @@
       "request": "launch",
       "preLaunchTask": "rust: cargo build",
       "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
-      "args": ["--dxf", "${workspaceFolder}/testdata/square.dxf"],
+      "args": ["root", "--dxf", "${workspaceFolder}/testdata/square.dxf"],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "stopOnEntry": false,
@@ -24,7 +24,8 @@
       "preLaunchTask": "rust: cargo build",
       "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
       "args": [
-        "--dxf", "${workspaceFolder}/testdata/baloon.dxf", 
+        "root",
+        "--dxf", "${workspaceFolder}/testdata/baloon.dxf",
         "--layers", "decoupe6", 
         "--feed", "1000", 
         "--security-z", "5", 
@@ -40,5 +41,29 @@
         "settings set target.disable-aslr false"
       ]
     },
+
+    {
+      "name": "surface",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "rust: cargo build",
+      "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
+      "args": [
+        "surface",
+        "--rect", "[(0, 0), (20, 10)]",
+        "--feed", "800",
+        "--security-z", "5",
+        "--deep", "1",
+        "--deep-per-race", "0.5",
+        "--step-over", "4"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopOnEntry": false,
+      "sourceLanguages": ["rust"],
+      "initCommands": [
+        "settings set target.disable-aslr false"
+      ]
+    }
   ]
 }

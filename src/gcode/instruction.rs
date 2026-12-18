@@ -167,3 +167,4 @@ impl fmt::Display for GInstruction {
         write!(f, "{}", operands.join(" "))
     }
 }
+
