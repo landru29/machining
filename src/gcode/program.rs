@@ -73,29 +73,38 @@ impl Program {
             Instruction::Comment("Program start".to_string()),
         ];
 
-        let max_deep = routines
-            .iter()
-            .map(|routine| routine.deep)
-            .fold(0.0, f64::max);
-
-        // compute the depths to cut based on deep_per_race and deep
-        let deeps: Vec<f64> = match deep_per_race {
-            Some(deep_per_race) => (0..((max_deep / deep_per_race).ceil() as usize))
-                .map(|i| ((i + 1) as f64) * deep_per_race)
-                .map(|this_deep| if this_deep > max_deep { max_deep } else { this_deep })
-                .collect(),
-            None => {
-                if max_deep > 0.0 {
-                    vec![max_deep]
-                } else {
-                    vec![]
+        // For each routine, compute its own depth passes. This ensures routines
+        // with different target depths (e.g. from a script) are each milled to
+        // their own depth instead of being tied to the global maximum depth.
+        routines.iter().for_each(|routine| {
+            let deeps: Vec<f64> = match deep_per_race {
+                Some(step) if step > 0.0 => {
+                    if routine.deep <= 0.0 {
+                        vec![0.0]
+                    } else {
+                        let mut values: Vec<f64> = (0..((routine.deep / step).ceil() as usize))
+                            .map(|i| ((i + 1) as f64) * step)
+                            .map(|this_deep| {
+                                if this_deep > routine.deep {
+                                    routine.deep
+                                } else {
+                                    this_deep
+                                }
+                            })
+                            .collect();
+                        if values.is_empty() {
+                            values.push(routine.deep);
+                        }
+                        values
+                    }
                 }
-            }
-        };
+                _ => {
+                    // A depth of 0.0 means a single pass at Z=0 (surface pass).
+                    vec![routine.deep.max(0.0)]
+                }
+            };
 
-        // for each depth, generate the instructions for all routines
-        deeps.iter().for_each(|this_deep| {
-            routines.iter().for_each(|routine| {
+            deeps.iter().for_each(|this_deep| {
                 instructions.extend(routine.to_code(*this_deep, feed, security_z));
             });
         });

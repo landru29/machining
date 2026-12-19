@@ -1,185 +1,188 @@
-feed: 600            # mm/min
+feed: 800            # mm/min
 deepPerRace: 1.0     # mm par passe
 securityZ: 5.0       # mm
 
 commands:
-  - ring:
-      min_radius: 3.0
-      max_radius: 50.0
-      deep: 0.0000
-      step_over: 2.0
+  - rect:
+      rect:
+        x: -25.0
+        y: -25.0
+        width: 50.0
+        height: 50.0
+      step_over: 4.0
+      deep: 0.0
   - ring:
       min_radius: 8.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 0.1263
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 10.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 0.2478
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 12.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 0.4099
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 14.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 0.6130
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 15.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 0.7300
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 16.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 0.8572
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 17.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 0.9949
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 18.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 1.1430
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 19.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 1.3015
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 20.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 1.4705
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 21.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 1.6501
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 22.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 1.8403
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 23.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 2.0412
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 24.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 2.2529
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 25.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 2.4754
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 26.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 2.7088
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 27.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 2.9531
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 28.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 3.2086
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 29.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 3.4751
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 30.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 3.7530
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 31.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 4.0421
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 32.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 4.3427
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 33.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 4.6549
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 34.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 4.9787
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 35.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 5.3144
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 36.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 5.6619
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 37.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 6.0215
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 38.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 6.3933
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 39.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 6.7774
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 40.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 7.1741
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 41.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 7.5834
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 42.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 8.0055
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 43.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 8.4406
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 44.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 8.8890
-      step_over: 2.0
+      step_over: 4.0
   - ring:
       min_radius: 45.0
-      max_radius: 50.0
+      max_radius: 25.0
       deep: 9.3507
-      step_over: 2.0
+      step_over: 4.0
