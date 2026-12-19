@@ -1,8 +1,21 @@
 use crate::{
     entities::path::PartList, gcode::{
-        instruction::{GInstruction, Instruction},
-        shape::{Rooter, wrap_path},
-    }, geometry::{rectangle::Rectangle, surface::{Surface, SurfaceType}},
+        instruction::{
+            GInstruction, 
+            Instruction,
+        },
+        shape::{
+            Rooter, 
+            wrap_path,
+        },
+    }, 
+    geometry::{
+        rectangle::Rectangle, 
+        surface::{
+            Surface, 
+            SurfaceType,
+        },
+    },
 };
 
 pub trait Coder {

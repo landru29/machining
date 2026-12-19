@@ -6,15 +6,15 @@ mod script;
 use clap::{Parser, Subcommand};
 
 use crate::{
-    entities::path::get_paths, 
-    gcode::program::Program, 
+    entities::path::get_paths,
+    gcode::{
+        program::{Program, Routine},
+        code::Coder,
+    },
     geometry::{
-        rectangle::Rectangle, 
-        ring::Ring, 
-        surface::{
-            Surface, 
-            SurfaceType
-        }
+        rectangle::Rectangle,
+        ring::Ring,
+        surface::{Surface, SurfaceType},
     },
     script::script::Script,
 };
@@ -89,7 +89,7 @@ enum MillCommand {
 
 #[derive(Subcommand, Debug)]
 enum ScriptCommand {
-    /// Generate GCode for rooting from a DXF file
+    /// Print the JSON Schema for script files
     Schema {},
 
     Run {
@@ -136,23 +136,27 @@ fn handle_mill_command(
             accuracy,
         } => {
             let parts = entities::load::load_file(dxf, &layers)?;
-            let coders: Vec<Box<dyn crate::gcode::code::Coder>> =
-                get_paths(parts, accuracy).into_iter().map(|p| Box::new(p) as _).collect();
+            let coders: Vec<Box<dyn Coder>> = get_paths(parts, accuracy)
+                .into_iter()
+                .map(|p| Box::new(p) as _)
+                .collect();
 
+            let routines = vec![Routine::new(coders, deep, accuracy)];
             println!(
                 "{}",
-                Program::new(coders, feed, security_z, deep, deep_per_race, accuracy)
+                Program::new(routines, feed, security_z, deep_per_race)
             );
         }
         MillCommand::Rect { rect, step_over } => {
-            let surface: Box<dyn crate::gcode::code::Coder> = Box::new(Surface {
+            let surface: Box<dyn Coder> = Box::new(Surface {
                 geometry: SurfaceType::Rectangle(rect),
                 step_over,
             });
 
+            let routines = vec![Routine::new(vec![surface], deep, 0.0)];
             println!(
                 "{}",
-                Program::new(vec![surface], feed, security_z, deep, deep_per_race, 0.0)
+                Program::new(routines, feed, security_z, deep_per_race)
             );
         }
         MillCommand::Ring {
@@ -160,7 +164,7 @@ fn handle_mill_command(
             max_radius,
             step_over,
         } => {
-            let surface: Box<dyn crate::gcode::code::Coder> = Box::new(Surface {
+            let surface: Box<dyn Coder> = Box::new(Surface {
                 geometry: SurfaceType::Ring(Ring {
                     min_radius,
                     max_radius,
@@ -168,9 +172,10 @@ fn handle_mill_command(
                 step_over,
             });
 
+            let routines = vec![Routine::new(vec![surface], deep, 0.0)];
             println!(
                 "{}",
-                Program::new(vec![surface], feed, security_z, deep, deep_per_race, 0.0)
+                Program::new(routines, feed, security_z, deep_per_race)
             );
         }
     }

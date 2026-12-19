@@ -1,4 +1,7 @@
-use crate::geometry::{rectangle::Rectangle, ring::Ring};
+use crate::geometry::{
+    rectangle::Rectangle, 
+    ring::Ring,
+};
 
 pub enum SurfaceType {
     Rectangle(Rectangle),

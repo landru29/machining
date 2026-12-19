@@ -126,9 +126,17 @@ Run a script:
 cargo run --quiet -- script run --filename job.json > job.nc
 ```
 
+| Option | Default | Description |
+| --- | --- | --- |
+| `--filename <FILENAME>` | required | JSON or YAML script to load |
+| `--accuracy <ACCURACY>` | `0.1` | Minimum distance in mm between two points (used when approximating splines) |
+
 Top-level fields use `camelCase` (`deepPerRace`, `securityZ`); command fields
 use `snake_case` (`step_over`, `min_radius`, `max_radius`). Unknown fields are
-rejected.
+rejected. `feed` and `commands` are required; `deep` (1 mm), `deepPerRace`
+(none) and `securityZ` (5 mm) are optional. In commands, `accuracy` (0.1 mm)
+and `step_over` (2 mm) are also optional. The schema additionally documents
+that numeric depths, radii, accuracies and step-overs must not be negative.
 
 Example JSON:
 

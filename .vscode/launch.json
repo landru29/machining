@@ -97,6 +97,47 @@
       "initCommands": [
         "settings set target.disable-aslr false"
       ]
+    },
+
+    {
+      "name": "script",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "rust: cargo build",
+      "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
+      "args": [
+        "script",
+        "run",
+        "--filename", "testdata/script.yaml"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopOnEntry": false,
+      "sourceLanguages": ["rust"],
+      "initCommands": [
+        "settings set target.disable-aslr false"
+      ]
+    },
+
+    {
+      "name": "script-ring",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "rust: cargo build",
+      "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
+      "args": [
+        "script",
+        "run",
+        "--filename", "testdata/rings.yaml"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopOnEntry": false,
+      "sourceLanguages": ["rust"],
+      "initCommands": [
+        "settings set target.disable-aslr false"
+      ]
     }
   ]
 }
+
