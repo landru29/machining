@@ -1,0 +1,31 @@
+# Total depth of 6 mm, in 1.5 mm passes (i.e. 4 passes)
+feed: 800          # in mm/min (as indicated in the schema)
+
+deepPerRace: 1.5     # depth per pass in mm
+securityZ: 5.0       # travel height between toolpaths, in mm
+
+commands:
+  # 1. Surfacing a rectangle
+  - rect:
+      rect:
+        x: 0.0
+        y: 0.0
+        width: 100.0
+        height: 60.0
+      step_over: 2.0
+      deep: 5.0            # total depth in mm
+
+  # 2. Ring (for example, for a circular groove)
+  - ring:
+      min_radius: 10.0
+      max_radius: 25.0
+      step_over: 2.0
+      deep: 6.0            # total depth in mm
+
+  # 3. Contour milling from a DXF file
+  - root:
+      dxf: testdata/rectangle.dxf
+      accuracy: 0.1
+      deep: 7.0            # total depth in mm
+      layers:
+        - '0'
