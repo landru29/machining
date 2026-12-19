@@ -1,4 +1,8 @@
-#[derive(Debug, Clone, Copy)]
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Rectangle {
     pub x: f64,
     pub y: f64,

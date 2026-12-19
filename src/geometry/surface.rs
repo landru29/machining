@@ -1,6 +1,11 @@
-use crate::geometry::rectangle::Rectangle;
+use crate::geometry::{rectangle::Rectangle, ring::Ring};
+
+pub enum SurfaceType {
+    Rectangle(Rectangle),
+    Ring(Ring),
+}
 
 pub struct Surface {
-    pub rect: Rectangle,
+    pub geometry: SurfaceType,
     pub step_over: f64,
 }

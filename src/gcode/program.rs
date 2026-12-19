@@ -5,13 +5,19 @@ use crate::gcode::{
     instruction::{GInstruction, Instruction},
 };
 
-
-pub struct Program{
+pub struct Program {
     instructions: Vec<Instruction>,
 }
 
 impl Program {
-    pub fn new<T: Coder>(parts: Vec<T>, feed: f64, security_z: f64, deep: f64, deep_per_race: Option<f64>, accuracy: f64) -> Self {
+    pub fn new(
+        parts: Vec<Box<dyn Coder>>,
+        feed: f64,
+        security_z: f64,
+        deep: f64,
+        deep_per_race: Option<f64>,
+        accuracy: f64,
+    ) -> Self {
         // starting block of instructions
         let mut instructions: Vec<Instruction> = vec![
             Instruction::Comment("Header".to_string()),

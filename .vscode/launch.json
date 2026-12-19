@@ -7,7 +7,12 @@
       "request": "launch",
       "preLaunchTask": "rust: cargo build",
       "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
-      "args": ["root", "--dxf", "${workspaceFolder}/testdata/square.dxf"],
+      "args": [
+        "mill", 
+        "root", 
+        "--dxf", 
+        "${workspaceFolder}/testdata/square.dxf"
+      ],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "stopOnEntry": false,
@@ -24,6 +29,7 @@
       "preLaunchTask": "rust: cargo build",
       "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
       "args": [
+        "mill",
         "root",
         "--dxf", "${workspaceFolder}/testdata/baloon.dxf",
         "--layers", "decoupe6", 
@@ -43,14 +49,41 @@
     },
 
     {
-      "name": "surface",
+      "name": "surface rect",
       "type": "lldb",
       "request": "launch",
       "preLaunchTask": "rust: cargo build",
       "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
       "args": [
-        "surface",
+        "mill",
+        "rect",
         "--rect", "[(0, 0), (20, 10)]",
+        "--feed", "800",
+        "--security-z", "5",
+        "--deep", "1",
+        "--deep-per-race", "0.5",
+        "--step-over", "4"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopOnEntry": false,
+      "sourceLanguages": ["rust"],
+      "initCommands": [
+        "settings set target.disable-aslr false"
+      ]
+    },
+
+    {
+      "name": "surface ring",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "rust: cargo build",
+      "program": "${workspaceFolder}/target/debug/${workspaceFolderBasename}",
+      "args": [
+        "mill",
+        "ring",
+        "--min-radius", "5",
+        "--max-radius", "40",
         "--feed", "800",
         "--security-z", "5",
         "--deep", "1",
