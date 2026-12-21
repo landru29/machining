@@ -4,11 +4,7 @@ securityZ: 5.0       # mm
 
 commands:
   - rect:
-      rect:
-        x: -25.0
-        y: -25.0
-        width: 50.0
-        height: 50.0
+      rect: '[(-25, -25), (25, 25)]'
       step_over: 4.0
       deep: 0.0
   - ring:

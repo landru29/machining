@@ -2,7 +2,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, JsonSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(try_from = "String")]
 pub struct Rectangle {
     pub x: f64,
     pub y: f64,
@@ -22,7 +22,6 @@ impl std::str::FromStr for Rectangle {
     type Err = String;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        //  doit parser une string de type: "[(10, 5), (5, 12)]" et en extraire les coordonnées pour créer un rectangle
         let values: Vec<f64> = s
             .chars()
             .map(|c| {

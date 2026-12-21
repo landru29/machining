@@ -194,7 +194,6 @@ impl InvertedRooter for entities::Polyline {
 }
 
 
-
 impl Rooter for entities::LwPolyline {
     fn root(&self, feed: f64, z_position: Option<f64>, _accuracy: f64) -> Vec<Instruction> {
         self

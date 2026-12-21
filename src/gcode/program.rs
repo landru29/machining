@@ -24,7 +24,7 @@ impl Routine {
         }
     }
 
-    pub fn to_code(&self, deep: f64, feed: f64, security_z: f64) -> Vec<Instruction> {
+    pub fn to_code(&self,  comment: String, feed: f64, security_z: f64, deep: f64) -> Vec<Instruction> {
         if deep > self.deep {
             return vec![];
         }
@@ -33,8 +33,17 @@ impl Routine {
             Instruction::Comment(format!("Cutting at depth: {}/{} ", deep, self.deep)),
         ];
 
-        self.parts.iter().enumerate().for_each(|(index, part)| {
-            instructions.extend(part.to_code(index, feed, security_z, Some(-deep), self.accuracy));
+        let part_length = self.parts.len();
+        self.parts.iter().enumerate().for_each(|(idx, part)| {
+            instructions.extend(
+                part.to_code(
+                    format!(" | {comment} - part {}/{part_length}", idx+1), 
+                    feed, 
+                    security_z, 
+                    Some(-deep), 
+                    self.accuracy,
+                ),
+            );
         });
 
         instructions
@@ -73,40 +82,54 @@ impl Program {
             Instruction::Comment("Program start".to_string()),
         ];
 
-        // For each routine, compute its own depth passes. This ensures routines
-        // with different target depths (e.g. from a script) are each milled to
-        // their own depth instead of being tied to the global maximum depth.
-        routines.iter().for_each(|routine| {
-            let deeps: Vec<f64> = match deep_per_race {
-                Some(step) if step > 0.0 => {
-                    if routine.deep <= 0.0 {
-                        vec![0.0]
-                    } else {
-                        let mut values: Vec<f64> = (0..((routine.deep / step).ceil() as usize))
-                            .map(|i| ((i + 1) as f64) * step)
-                            .map(|this_deep| {
-                                if this_deep > routine.deep {
-                                    routine.deep
-                                } else {
-                                    this_deep
-                                }
-                            })
-                            .collect();
-                        if values.is_empty() {
-                            values.push(routine.deep);
+        
+        let routine_len = routines.len();
+        routines
+            .iter()
+            .enumerate()
+            .for_each(|(idx, routine)| {
+                let deeps: Vec<f64> = match deep_per_race {
+                    Some(step) if step > 0.0 => {
+                        if routine.deep <= 0.0 {
+                            vec![0.0]
+                        } else {
+                            let mut values: Vec<f64> = (0..((routine.deep / step).ceil() as usize))
+                                .map(|i| ((i + 1) as f64) * step)
+                                .map(|this_deep| {
+                                    if this_deep > routine.deep {
+                                        routine.deep
+                                    } else {
+                                        this_deep
+                                    }
+                                })
+                                .collect();
+                            if values.is_empty() {
+                                values.push(routine.deep);
+                            }
+                            values
                         }
-                        values
                     }
-                }
-                _ => {
-                    // A depth of 0.0 means a single pass at Z=0 (surface pass).
-                    vec![routine.deep.max(0.0)]
-                }
-            };
+                    _ => {
+                        // A depth of 0.0 means a single pass at Z=0 (surface pass).
+                        vec![routine.deep.max(0.0)]
+                    }
+                };
 
-            deeps.iter().for_each(|this_deep| {
-                instructions.extend(routine.to_code(*this_deep, feed, security_z));
-            });
+            let deep_length = deeps.len();
+            deeps
+                .iter()
+                .enumerate()
+                .for_each(|(index, this_deep)| {
+
+                    instructions.extend(
+                        routine.to_code(
+                            format!(" routine {}/{routine_len} - deep {}/{deep_length}", idx+1, index+1), 
+                            feed, 
+                            security_z, 
+                            *this_deep,
+                        ),
+                    );
+                });
         });
 
         // ending block of instructions

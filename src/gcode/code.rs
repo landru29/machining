@@ -21,7 +21,7 @@ use crate::{
 pub trait Coder {
     fn to_code(
         &self,
-        index: usize,
+        comment: String,
         feed: f64,
         security_z: f64,
         z_position: Option<f64>,
@@ -32,14 +32,14 @@ pub trait Coder {
 impl Coder for PartList {
     fn to_code(
         &self,
-        index: usize,
+        comment: String,
         feed: f64,
         security_z: f64,
         z_position: Option<f64>,
         accuracy: f64,
     ) -> Vec<Instruction> {
         let mut instructions: Vec<Instruction> =
-            vec![Instruction::Comment(format!("path # {index}"))];
+            vec![Instruction::Comment(format!("free shape {comment}"))];
 
         instructions.extend(wrap_path(
             self,
@@ -57,7 +57,7 @@ impl Coder for PartList {
 impl Coder for Surface {
     fn to_code(
         &self,
-        index: usize,
+        comment: String,
         feed: f64,
         security_z: f64,
         z_position: Option<f64>,
@@ -67,7 +67,7 @@ impl Coder for Surface {
             SurfaceType::Rectangle(rect) => rect_surface(
                 rect,
                 self.step_over,
-                index,
+                comment,
                 feed,
                 security_z,
                 z_position,
@@ -76,7 +76,7 @@ impl Coder for Surface {
                 ring.min_radius,
                 ring.max_radius,
                 self.step_over,
-                index,
+                comment,
                 feed,
                 security_z,
                 z_position,
@@ -89,7 +89,7 @@ impl Coder for Surface {
 fn rect_surface(
     rect: &Rectangle,
     step_over: f64,
-    index: usize,
+    comment: String,
     feed: f64,
     security_z: f64,
     z_position: Option<f64>,
@@ -99,7 +99,7 @@ fn rect_surface(
     // which places the machine directly at the starting corner of the next
     // loop without an extra linking move.
     let mut instructions: Vec<Instruction> =
-        vec![Instruction::Comment(format!("surface # {index}"))];
+        vec![Instruction::Comment(format!("rect surface {comment}"))];
 
     let (box_min_x, box_min_y) = (rect.x, rect.y);
     let (box_max_x, box_max_y) = (
@@ -208,7 +208,7 @@ fn ring_surface(
     min_radius: f64,
     max_radius: f64,
     step_over: f64,
-    index: usize,
+    comment: String,
     feed: f64,
     security_z: f64,
     z_position: Option<f64>,
@@ -217,7 +217,7 @@ fn ring_surface(
     // cut as two half arcs, and a small half arc links the end of a ring to
     // the start of the next, wider one. All arcs are clockwise (G2).
     let mut instructions: Vec<Instruction> =
-        vec![Instruction::Comment(format!("surface # {index}"))];
+        vec![Instruction::Comment(format!("ring surface: {comment}"))];
 
     // Radii are distances, so normalize their sign and order.
     let min_radius = min_radius.abs().min(max_radius.abs());

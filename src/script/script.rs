@@ -101,11 +101,6 @@ pub enum Command {
 
 
 impl Script {
-    /// Load a script from a JSON or YAML file.
-    ///
-    /// Both formats are tried regardless of the file extension: JSON first
-    /// (so JSON files keep their usual error messages and semantics), then
-    /// YAML, which is a superset of JSON.
     pub fn new_from_file(path: &str) -> anyhow::Result<Self> {
         let content = std::fs::read_to_string(path)?;
 
@@ -113,9 +108,6 @@ impl Script {
             Ok(script) => Ok(script),
             Err(json_error) => match serde_yaml::from_str::<Self>(&content) {
                 Ok(script) => Ok(script),
-                // serde_yaml 0.9 represents enums with YAML tags (`!rect`). The
-                // JSON schema, however, describes commands as singleton maps
-                // (`rect: {...}`), so accept that form as well.
                 Err(tagged_error) => {
                     let deserializer = serde_yaml::Deserializer::from_str(&content);
                     match serde_yaml::with::singleton_map_recursive::deserialize(deserializer) {
@@ -134,10 +126,9 @@ impl Script {
     }
 
     pub fn to_program(&self, _accuracy: f64) -> anyhow::Result<Program> {
-        let mut routines: Vec<Routine> = Vec::new();
-
-        for command in &self.commands {
-            match command {
+        let routines = self.commands
+            .iter()
+            .map(|command| match command {
                 Command::Root {
                     dxf,
                     layers,
@@ -149,29 +140,29 @@ impl Script {
                         .into_iter()
                         .map(|p| Box::new(p) as _)
                         .collect();
-                    routines.push(Routine::new(coders, *deep, *accuracy));
-                }
+                    Ok(Routine::new(coders, *deep, *accuracy))
+                },
                 Command::Rect {
                     rect,
                     step_over,
                     deep,
                 } => {
-                    routines.push(Routine::new(
+                    Ok(Routine::new(
                         vec![Box::new(Surface {
                             geometry: SurfaceType::Rectangle(*rect),
                             step_over: *step_over,
                         })],
                         *deep,
                         0.0,
-                    ));
-                }
+                    ))
+                },
                 Command::Ring {
                     min_radius,
                     max_radius,
                     step_over,
                     deep,
                 } => {
-                    routines.push(Routine::new(
+                    Ok(Routine::new(
                         vec![Box::new(Surface {
                             geometry: SurfaceType::Ring(Ring {
                                 min_radius: *min_radius,
@@ -181,10 +172,10 @@ impl Script {
                         })],
                         *deep,
                         0.0,
-                    ));
-                }
-            }
-        }
+                    ))
+                },
+            })
+            .collect::<anyhow::Result<Vec<Routine>>>()?;
 
         Ok(Program::new(
             routines,

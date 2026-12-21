@@ -7,11 +7,7 @@ securityZ: 5.0       # travel height between toolpaths, in mm
 commands:
   # 1. Surfacing a rectangle
   - rect:
-      rect:
-        x: 0.0
-        y: 0.0
-        width: 100.0
-        height: 60.0
+      rect: '[(0,0), (100,60)]'
       step_over: 2.0
       deep: 5.0            # total depth in mm
 
